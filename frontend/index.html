@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusEats — Skip the Queue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #FDF8F2;
+    --warm-white: #FFFCF8;
+    --charcoal: #1A1814;
+    --brown: #6B3F1A;
+    --amber: #D4820A;
+    --amber-light: #F5A623;
+    --amber-pale: #FFF3D6;
+    --sage: #4A7C59;
+    --sage-light: #E8F5EC;
+    --rust: #C0392B;
+    --rust-light: #FDECEA;
+    --stone: #8C7B6B;
+    --stone-light: #F0EBE4;
+    --border: #E8DDD0;
+    --shadow-sm: 0 2px 8px rgba(26,24,20,0.08);
+    --shadow-md: 0 8px 32px rgba(26,24,20,0.12);
+    --shadow-lg: 0 20px 60px rgba(26,24,20,0.16);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-lg: 24px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--charcoal);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  .auth-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+  }
+  @media (max-width: 768px) {
+    .auth-layout { grid-template-columns: 1fr; }
+    .auth-visual { display: none; }
+  }
+
+  .auth-visual {
+    background: linear-gradient(160deg, #1A1814 0%, #6B3F1A 50%, #D4820A 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 60px 50px;
+    position: relative;
+    overflow: hidden;
+  }
+  .auth-visual::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .auth-visual-logo {
+    font-family: 'Fraunces', serif;
+    font-size: 42px; font-weight: 900;
+    color: #fff; letter-spacing: -1px;
+    position: relative; z-index: 1;
+    margin-bottom: 12px;
+  }
+  .auth-visual-tagline {
+    color: rgba(255,255,255,0.7);
+    font-size: 16px; text-align: center;
+    position: relative; z-index: 1;
+    max-width: 280px; line-height: 1.6;
+  }
+  .auth-visual-cards {
+    margin-top: 48px; position: relative; z-index: 1;
+    display: flex; flex-direction: column; gap: 16px;
+    width: 100%;
+  }
+  .auth-feature-card {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    display: flex; align-items: center; gap: 14px;
+    color: #fff;
+  }
+  .auth-feature-icon {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .auth-feature-text { font-size: 14px; line-height: 1.5; }
+  .auth-feature-text strong { display: block; font-weight: 600; margin-bottom: 2px; }
+
+  .auth-form-side {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 60px 48px;
+    background: var(--warm-white);
+  }
+  .auth-form-container { width: 100%; max-width: 400px; }
+  .auth-form-header { margin-bottom: 36px; }
+  .auth-form-header h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 30px; font-weight: 700;
+    color: var(--charcoal);
+    margin-bottom: 8px;
+  }
+  .auth-form-header p { color: var(--stone); font-size: 15px; }
+
+  .form-group { margin-bottom: 20px; }
+  .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--charcoal); margin-bottom: 8px; letter-spacing: 0.3px; }
+  .form-input {
+    width: 100%; padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; color: var(--charcoal);
+    background: var(--cream);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .form-input:focus {
+    border-color: var(--amber);
+    box-shadow: 0 0 0 3px rgba(212,130,10,0.12);
+    background: #fff;
+  }
+  .form-input::placeholder { color: #B8A898; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 14px 24px; border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px; font-weight: 600;
+    cursor: pointer; border: none;
+    transition: all 0.2s; text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--charcoal); color: #fff; width: 100%; }
+  .btn-primary:hover { background: #2D2A26; transform: translateY(-1px); box-shadow: var(--shadow-md); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-amber:hover { background: #B87009; transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+  .btn-outline { background: transparent; color: var(--charcoal); border: 1.5px solid var(--border); }
+  .btn-outline:hover { border-color: var(--charcoal); background: var(--stone-light); }
+  .btn-sm { padding: 8px 16px; font-size: 13px; }
+
+  .auth-switch { margin-top: 24px; text-align: center; font-size: 14px; color: var(--stone); }
+  .auth-switch a { color: var(--amber); font-weight: 600; cursor: pointer; text-decoration: none; }
+  .auth-switch a:hover { text-decoration: underline; }
+
+  .msg { padding: 12px 16px; border-radius: var(--radius-sm); font-size: 14px; margin-bottom: 16px; }
+  .msg-error { background: var(--rust-light); color: var(--rust); border: 1px solid #F5C6C2; }
+  .msg-success { background: var(--sage-light); color: var(--sage); border: 1px solid #C3E6CB; }
+
+  .nav {
+    background: rgba(253,248,242,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    display: flex; align-items: center;
+    height: 64px; position: sticky; top: 0; z-index: 100;
+  }
+  .nav-logo { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 900; color: var(--charcoal); letter-spacing: -0.5px; margin-right: auto; }
+  .nav-logo span { color: var(--amber); }
+  .nav-actions { display: flex; align-items: center; gap: 12px; }
+  .nav-user { font-size: 14px; color: var(--stone); font-weight: 500; }
+  .cart-btn {
+    position: relative; background: var(--charcoal); color: #fff;
+    border: none; border-radius: var(--radius-sm);
+    padding: 10px 18px; cursor: pointer;
+    font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600;
+    display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+  }
+  .cart-btn:hover { background: #2D2A26; transform: translateY(-1px); }
+  .cart-badge {
+    position: absolute; top: -6px; right: -6px;
+    background: var(--amber); color: #fff;
+    border-radius: 50%; width: 20px; height: 20px;
+    font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    border: 2px solid var(--cream);
+  }
+  .cart-badge.hidden { display: none; }
+  .logout-btn {
+    background: none; border: none; color: var(--stone);
+    font-family: 'DM Sans', sans-serif; font-size: 14px;
+    cursor: pointer; padding: 8px 12px; border-radius: 8px; transition: all 0.2s;
+  }
+  .logout-btn:hover { background: var(--stone-light); color: var(--charcoal); }
+
+  .hero {
+    background: linear-gradient(135deg, #1A1814 0%, #3D2B15 60%, #6B3F1A 100%);
+    padding: 56px 24px; text-align: center; position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: ''; position: absolute; bottom: -2px; left: 0; right: 0;
+    height: 40px; background: var(--cream);
+    clip-path: ellipse(55% 100% at 50% 100%);
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(212,130,10,0.2); border: 1px solid rgba(212,130,10,0.4);
+    color: var(--amber-light); border-radius: 100px;
+    padding: 6px 14px; font-size: 13px; font-weight: 500; margin-bottom: 20px;
+  }
+  .hero h1 { font-family: 'Fraunces', serif; font-size: clamp(32px, 5vw, 52px); font-weight: 900; color: #fff; line-height: 1.1; letter-spacing: -1px; margin-bottom: 16px; }
+  .hero h1 em { color: var(--amber-light); font-style: normal; }
+  .hero p { color: rgba(255,255,255,0.65); font-size: 17px; max-width: 480px; margin: 0 auto 32px; line-height: 1.6; }
+  .hero-stats { display: flex; justify-content: center; gap: 40px; padding-bottom: 20px; }
+  .hero-stat { text-align: center; }
+  .hero-stat-num { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 700; color: #fff; display: block; }
+  .hero-stat-label { font-size: 13px; color: rgba(255,255,255,0.5); }
+
+  .main-content { padding: 32px 24px; max-width: 1200px; margin: 0 auto; width: 100%; }
+  .section-header { margin-bottom: 24px; }
+  .section-title { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700; color: var(--charcoal); margin-bottom: 6px; }
+  .section-sub { font-size: 15px; color: var(--stone); }
+
+  .categories { display: flex; gap: 10px; margin-bottom: 32px; flex-wrap: wrap; }
+  .cat-btn { padding: 9px 20px; border-radius: 100px; border: 1.5px solid var(--border); background: #fff; color: var(--stone); font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.2s; }
+  .cat-btn:hover { border-color: var(--amber); color: var(--amber); }
+  .cat-btn.active { background: var(--charcoal); border-color: var(--charcoal); color: #fff; }
+
+  .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 24px; }
+  .menu-card { background: #fff; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border); transition: all 0.25s; cursor: default; }
+  .menu-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: transparent; }
+  .menu-img { width: 100%; height: 200px; object-fit: cover; display: block; background: var(--stone-light); }
+  .menu-img-placeholder { width: 100%; height: 200px; background: linear-gradient(135deg, var(--stone-light), var(--amber-pale)); display: flex; align-items: center; justify-content: center; }
+  .menu-body { padding: 20px; }
+  .menu-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+  .menu-name { font-family: 'Fraunces', serif; font-size: 18px; font-weight: 600; color: var(--charcoal); line-height: 1.3; }
+  .menu-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 100px; white-space: nowrap; margin-left: 8px; flex-shrink: 0; }
+  .badge-veg { background: var(--sage-light); color: var(--sage); }
+  .badge-nonveg { background: var(--rust-light); color: var(--rust); }
+  .badge-popular { background: var(--amber-pale); color: var(--amber); }
+  .menu-desc { font-size: 13px; color: var(--stone); line-height: 1.5; margin-bottom: 16px; }
+  .menu-footer { display: flex; align-items: center; justify-content: space-between; }
+  .menu-price { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; color: var(--charcoal); }
+  .menu-price span { font-size: 14px; font-weight: 400; color: var(--stone); }
+  .add-btn { background: var(--charcoal); color: #fff; border: none; border-radius: var(--radius-sm); padding: 10px 20px; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 6px; transition: all 0.2s; }
+  .add-btn:hover { background: var(--amber); transform: scale(1.03); }
+  .add-btn.added { background: var(--sage); }
+
+  .cart-overlay { position: fixed; inset: 0; background: rgba(26,24,20,0.5); backdrop-filter: blur(4px); z-index: 200; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+  .cart-overlay.open { opacity: 1; pointer-events: all; }
+  .cart-panel { position: fixed; right: 0; top: 0; bottom: 0; width: 420px; max-width: 100vw; background: var(--warm-white); z-index: 201; transform: translateX(100%); transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1); display: flex; flex-direction: column; box-shadow: var(--shadow-lg); }
+  .cart-panel.open { transform: translateX(0); }
+  .cart-header { padding: 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .cart-title { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; }
+  .cart-close { background: var(--stone-light); border: none; width: 36px; height: 36px; border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .cart-close:hover { background: var(--border); }
+  .cart-close svg { width: 16px; height: 16px; }
+  .cart-items { flex: 1; overflow-y: auto; padding: 16px 24px; }
+  .cart-empty { text-align: center; padding: 60px 20px; color: var(--stone); }
+  .cart-empty-icon { margin-bottom: 16px; opacity: 0.4; }
+  .cart-empty h3 { font-family: 'Fraunces', serif; font-size: 20px; margin-bottom: 8px; color: var(--charcoal); }
+  .cart-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .cart-item-img { width: 56px; height: 56px; border-radius: 10px; object-fit: cover; background: var(--stone-light); flex-shrink: 0; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-size: 14px; font-weight: 600; color: var(--charcoal); margin-bottom: 4px; }
+  .cart-item-price { font-size: 14px; color: var(--stone); }
+  .cart-qty { display: flex; align-items: center; gap: 8px; }
+  .qty-btn { width: 28px; height: 28px; border: 1.5px solid var(--border); border-radius: 8px; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; color: var(--charcoal); transition: all 0.15s; }
+  .qty-btn:hover { background: var(--charcoal); color: #fff; border-color: var(--charcoal); }
+  .qty-num { font-size: 15px; font-weight: 600; min-width: 20px; text-align: center; }
+  .cart-footer { padding: 20px 24px; border-top: 1px solid var(--border); }
+  .cart-summary { margin-bottom: 16px; }
+  .cart-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: var(--stone); }
+  .cart-row.total { font-size: 18px; font-weight: 700; color: var(--charcoal); margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+
+  .checkout-layout { max-width: 640px; margin: 0 auto; padding: 32px 24px; }
+  .checkout-card { background: #fff; border-radius: var(--radius-lg); border: 1px solid var(--border); padding: 32px; margin-bottom: 24px; }
+  .checkout-card h3 { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 700; margin-bottom: 20px; color: var(--charcoal); }
+  .order-summary-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .order-summary-item:last-child { border-bottom: none; }
+  .payment-methods { display: flex; flex-direction: column; gap: 12px; }
+  .payment-opt { border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 16px 20px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 14px; }
+  .payment-opt:hover { border-color: var(--amber); background: var(--amber-pale); }
+  .payment-opt.selected { border-color: var(--amber); background: var(--amber-pale); }
+  .payment-opt-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--stone-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .payment-opt-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .payment-opt-info p { font-size: 13px; color: var(--stone); }
+  .qr-box { text-align: center; padding: 24px; background: var(--cream); border-radius: var(--radius); border: 1px dashed var(--border); margin-top: 16px; }
+  .qr-code { width: 160px; height: 160px; margin: 0 auto 16px; background: #fff; display: flex; align-items: center; justify-content: center; border-radius: 10px; box-shadow: var(--shadow-sm); padding: 10px; }
+  .qr-code svg { width: 140px; height: 140px; }
+  .qr-label { font-size: 13px; color: var(--stone); }
+  .qr-label strong { display: block; font-size: 16px; color: var(--charcoal); margin-bottom: 4px; }
+
+  .receipt-screen { background: var(--cream); }
+  .receipt-container { max-width: 480px; margin: 0 auto; padding: 32px 24px; }
+  .receipt-success { text-align: center; margin-bottom: 32px; }
+  .receipt-checkmark { width: 72px; height: 72px; background: var(--sage); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .receipt-success h2 { font-family: 'Fraunces', serif; font-size: 28px; font-weight: 700; margin-bottom: 8px; }
+  .receipt-success p { color: var(--stone); font-size: 15px; }
+  .receipt-card { background: #fff; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-md); margin-bottom: 24px; }
+  .receipt-top { background: linear-gradient(135deg, #1A1814, #6B3F1A); padding: 28px 32px; color: #fff; text-align: center; }
+  .receipt-top-logo { font-family: 'Fraunces', serif; font-size: 24px; font-weight: 900; margin-bottom: 4px; }
+  .receipt-top-logo span { color: var(--amber-light); }
+  .receipt-subtitle { font-size: 13px; color: rgba(255,255,255,0.6); }
+  .receipt-body { padding: 28px 32px; }
+  .receipt-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  .receipt-meta-item label { font-size: 11px; font-weight: 600; color: var(--stone); text-transform: uppercase; letter-spacing: 0.8px; display: block; margin-bottom: 4px; }
+  .receipt-meta-item span { font-size: 15px; font-weight: 600; color: var(--charcoal); }
+  .receipt-meta-item span.highlight { color: var(--sage); }
+  .receipt-divider { border: none; border-top: 2px dashed var(--border); margin: 20px 0; }
+  .receipt-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 14px; }
+  .receipt-item-left { display: flex; flex-direction: column; }
+  .receipt-item-name { font-weight: 500; color: var(--charcoal); }
+  .receipt-item-qty { font-size: 12px; color: var(--stone); }
+  .receipt-item-price { font-weight: 600; color: var(--charcoal); }
+  .receipt-total-row { display: flex; justify-content: space-between; padding: 14px 0; font-size: 16px; }
+  .receipt-total-row.grand { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; border-top: 2px solid var(--charcoal); margin-top: 8px; }
+  .receipt-pickup { background: linear-gradient(135deg, var(--amber-pale), #FFF8E7); border: 1.5px solid rgba(212,130,10,0.3); border-radius: var(--radius); padding: 20px 24px; text-align: center; margin-top: 20px; }
+  .receipt-pickup-time { font-family: 'Fraunces', serif; font-size: 32px; font-weight: 700; color: var(--amber); margin-bottom: 4px; }
+  .receipt-pickup-label { font-size: 13px; color: var(--stone); }
+  .receipt-barcode { margin-top: 24px; text-align: center; padding-top: 20px; border-top: 1px dashed var(--border); }
+  .barcode-svg { display: block; margin: 0 auto 8px; }
+  .barcode-label { font-size: 11px; color: var(--stone); letter-spacing: 1px; }
+  .receipt-actions { display: flex; gap: 12px; }
+  .receipt-actions .btn { flex: 1; }
+
+  .orders-list { display: flex; flex-direction: column; gap: 16px; }
+  .order-card { background: #fff; border-radius: var(--radius); border: 1px solid var(--border); padding: 20px 24px; transition: all 0.2s; }
+  .order-card:hover { box-shadow: var(--shadow-sm); }
+  .order-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .order-id { font-size: 13px; color: var(--stone); margin-bottom: 4px; }
+  .order-date { font-size: 12px; color: var(--stone); opacity: 0.7; }
+  .order-status { padding: 4px 12px; border-radius: 100px; font-size: 12px; font-weight: 600; }
+  .status-ready { background: var(--sage-light); color: var(--sage); }
+  .status-preparing { background: var(--amber-pale); color: var(--amber); }
+  .status-completed { background: var(--stone-light); color: var(--stone); }
+  .order-items { font-size: 14px; color: var(--charcoal); margin-bottom: 12px; line-height: 1.6; }
+  .order-total { font-size: 16px; font-weight: 700; color: var(--charcoal); }
+
+  .tab-nav { display: flex; gap: 0; border-bottom: 1px solid var(--border); margin-bottom: 32px; }
+  .tab-btn { padding: 14px 24px; background: none; border: none; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; color: var(--stone); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.2s; margin-bottom: -1px; }
+  .tab-btn.active { color: var(--charcoal); border-bottom-color: var(--charcoal); font-weight: 600; }
+  .tab-btn:hover:not(.active) { color: var(--charcoal); }
+
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--charcoal); color: #fff; padding: 14px 24px; border-radius: var(--radius); font-size: 14px; font-weight: 500; z-index: 9999; transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); white-space: nowrap; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 8px; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.green { background: var(--sage); }
+
+  .hidden { display: none !important; }
+  .divider { height: 1px; background: var(--border); margin: 20px 0; }
+  .mt-2 { margin-top: 8px; }
+
+  @media (max-width: 600px) {
+    .menu-grid { grid-template-columns: 1fr; }
+    .hero { padding: 40px 16px; }
+    .main-content { padding: 24px 16px; }
+    .cart-panel { width: 100vw; }
+    .receipt-meta { grid-template-columns: 1fr; }
+    .receipt-body { padding: 20px; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    .nav, .receipt-actions, .toast { display: none !important; }
+    .receipt-card { box-shadow: none; border: 1px solid #ddd; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SCREEN 1: LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="auth-layout">
+    <div class="auth-visual">
+      <div class="auth-visual-logo">Campus<span style="color:var(--amber-light)">Eats</span></div>
+      <div class="auth-visual-tagline">Order your meal before you arrive. Skip the queue, enjoy your food.</div>
+      <div class="auth-visual-cards">
+        <div class="auth-feature-card">
+          <div class="auth-feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <div class="auth-feature-text"><strong>Order in Advance</strong>Place your order before reaching the canteen</div>
+        </div>
+        <div class="auth-feature-card">
+          <div class="auth-feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          </div>
+          <div class="auth-feature-text"><strong>Save 15+ Minutes</strong>No more waiting in long queues at lunchtime</div>
+        </div>
+        <div class="auth-feature-card">
+          <div class="auth-feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          </div>
+          <div class="auth-feature-text"><strong>Digital Receipt</strong>Show your phone to collect food instantly</div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-form-side">
+      <div class="auth-form-container">
+        <div class="auth-form-header">
+          <h2>Welcome back</h2>
+          <p>Sign in to your CampusEats account</p>
+        </div>
+        <div id="login-msg"></div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="login-email" class="form-input" placeholder="you@university.edu">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="login-password" class="form-input" placeholder="Enter your password">
+        </div>
+        <button class="btn btn-primary" onclick="handleLogin()">Sign In</button>
+        <div class="auth-switch">Don't have an account? <a onclick="showScreen('screen-signup')">Create one</a></div>
+        <div class="auth-switch mt-2" style="font-size:12px;color:var(--stone);opacity:0.8">Demo: use any email + password (6+ chars)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 2: SIGNUP -->
+<div id="screen-signup" class="screen">
+  <div class="auth-layout">
+    <div class="auth-visual">
+      <div class="auth-visual-logo">Campus<span style="color:var(--amber-light)">Eats</span></div>
+      <div class="auth-visual-tagline">Join thousands of students who skip the queue every day.</div>
+      <div class="auth-visual-cards">
+        <div class="auth-feature-card">
+          <div class="auth-feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+          </div>
+          <div class="auth-feature-text"><strong>3,000+ Students</strong>Already using CampusEats daily</div>
+        </div>
+        <div class="auth-feature-card">
+          <div class="auth-feature-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <div class="auth-feature-text"><strong>Secure & Private</strong>Your data is encrypted and never shared</div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-form-side">
+      <div class="auth-form-container">
+        <div class="auth-form-header">
+          <h2>Create account</h2>
+          <p>Start ordering smarter today</p>
+        </div>
+        <div id="signup-msg"></div>
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" id="signup-name" class="form-input" placeholder="Rahul Sharma">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email Address</label>
+          <input type="email" id="signup-email" class="form-input" placeholder="rahul@university.edu">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="signup-password" class="form-input" placeholder="At least 6 characters">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Roll Number</label>
+          <input type="text" id="signup-roll" class="form-input" placeholder="CS2021001">
+        </div>
+        <button class="btn btn-primary" onclick="handleSignup()">Create Account</button>
+        <div class="auth-switch">Already have an account? <a onclick="showScreen('screen-login')">Sign in</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 3: MAIN APP -->
+<div id="screen-app" class="screen">
+  <nav class="nav">
+    <div class="nav-logo">Campus<span>Eats</span></div>
+    <div class="nav-actions">
+      <span class="nav-user" id="nav-username"></span>
+      <button class="cart-btn" onclick="openCart()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Cart
+        <span class="cart-badge hidden" id="cart-badge">0</span>
+      </button>
+      <button class="logout-btn" onclick="handleLogout()">Sign out</button>
+    </div>
+  </nav>
+  <div class="hero">
+    <div class="hero-badge">
+      <svg viewBox="0 0 24 24" fill="currentColor" width="14" height="14"><circle cx="12" cy="12" r="10"/></svg>
+      Canteen Open · Ready in 10–15 min
+    </div>
+    <h1>Order <em>fresh food</em>,<br>skip the queue</h1>
+    <p>Browse today's menu, pay online, and collect your food in minutes — no waiting, no stress.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="hero-stat-num">15+</span><span class="hero-stat-label">Menu Items</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">10 min</span><span class="hero-stat-label">Avg. Wait</span></div>
+      <div class="hero-stat"><span class="hero-stat-num">₹30</span><span class="hero-stat-label">Starts From</span></div>
+    </div>
+  </div>
+  <div class="main-content">
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="switchTab('menu', this)">Menu</button>
+      <button class="tab-btn" onclick="switchTab('orders', this)">My Orders</button>
+    </div>
+    <div id="tab-menu">
+      <div class="categories" id="category-filters"></div>
+      <div class="menu-grid" id="menu-grid"></div>
+    </div>
+    <div id="tab-orders" class="hidden">
+      <div class="section-header">
+        <div class="section-title">Your Orders</div>
+        <div class="section-sub">Track and view your past orders</div>
+      </div>
+      <div class="orders-list" id="orders-list"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SCREEN 4: CHECKOUT -->
+<div id="screen-checkout" class="screen">
+  <nav class="nav">
+    <div class="nav-logo">Campus<span>Eats</span></div>
+    <button class="btn btn-outline btn-sm" onclick="showScreen('screen-app')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Back to Menu
+    </button>
+  </nav>
+  <div class="checkout-layout">
+    <div class="section-header">
+      <div class="section-title">Checkout</div>
+      <div class="section-sub">Review your order and complete payment</div>
+    </div>
+    <div class="checkout-card">
+      <h3>Order Summary</h3>
+      <div id="checkout-items"></div>
+      <div class="divider"></div>
+      <div class="receipt-total-row"><span>Subtotal</span><span id="checkout-subtotal">₹0</span></div>
+      <div class="receipt-total-row"><span>Packaging</span><span>₹10</span></div>
+      <div class="receipt-total-row grand"><span>Total</span><span id="checkout-total">₹0</span></div>
+    </div>
+    <div class="checkout-card">
+      <h3>Payment Method</h3>
+      <div class="payment-methods">
+        <div class="payment-opt selected" id="pay-upi" onclick="selectPayment('upi')">
+          <div class="payment-opt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>
+          <div class="payment-opt-info"><h4>UPI / QR Code</h4><p>Pay via Google Pay, PhonePe, Paytm</p></div>
+          <svg id="check-upi" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.5" width="20" height="20" style="margin-left:auto"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <div class="payment-opt" id="pay-cash" onclick="selectPayment('cash')">
+          <div class="payment-opt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+          <div class="payment-opt-info"><h4>Pay at Counter</h4><p>Pay cash when you collect your order</p></div>
+          <svg id="check-cash" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.5" width="20" height="20" style="margin-left:auto;opacity:0"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+        <div class="payment-opt" id="pay-card" onclick="selectPayment('card')">
+          <div class="payment-opt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 3H8L2 7M22 7l-6-4"/></svg></div>
+          <div class="payment-opt-info"><h4>Campus Card</h4><p>Debit from your college smart card</p></div>
+          <svg id="check-card" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2.5" width="20" height="20" style="margin-left:auto;opacity:0"><path d="M20 6L9 17l-5-5"/></svg>
+        </div>
+      </div>
+      <div id="upi-section">
+        <div class="qr-box">
+          <div class="qr-code">
+            <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+              <rect width="140" height="140" fill="white"/>
+              <rect x="10" y="10" width="40" height="40" fill="none" stroke="#1A1814" stroke-width="3"/>
+              <rect x="16" y="16" width="28" height="28" fill="#1A1814"/>
+              <rect x="20" y="20" width="20" height="20" fill="white"/>
+              <rect x="24" y="24" width="12" height="12" fill="#1A1814"/>
+              <rect x="90" y="10" width="40" height="40" fill="none" stroke="#1A1814" stroke-width="3"/>
+              <rect x="96" y="16" width="28" height="28" fill="#1A1814"/>
+              <rect x="100" y="20" width="20" height="20" fill="white"/>
+              <rect x="104" y="24" width="12" height="12" fill="#1A1814"/>
+              <rect x="10" y="90" width="40" height="40" fill="none" stroke="#1A1814" stroke-width="3"/>
+              <rect x="16" y="96" width="28" height="28" fill="#1A1814"/>
+              <rect x="20" y="100" width="20" height="20" fill="white"/>
+              <rect x="24" y="104" width="12" height="12" fill="#1A1814"/>
+              <rect x="60" y="10" width="6" height="6" fill="#1A1814"/>
+              <rect x="68" y="10" width="6" height="6" fill="#1A1814"/>
+              <rect x="60" y="18" width="6" height="6" fill="#1A1814"/>
+              <rect x="76" y="18" width="6" height="6" fill="#1A1814"/>
+              <rect x="84" y="10" width="6" height="6" fill="#1A1814"/>
+              <rect x="60" y="26" width="6" height="6" fill="#1A1814"/>
+              <rect x="68" y="26" width="6" height="6" fill="#1A1814"/>
+              <rect x="76" y="26" width="6" height="6" fill="#1A1814"/>
+              <rect x="10" y="60" width="6" height="6" fill="#1A1814"/>
+              <rect x="18" y="60" width="6" height="6" fill="#1A1814"/>
+              <rect x="26" y="68" width="6" height="6" fill="#1A1814"/>
+              <rect x="34" y="60" width="6" height="6" fill="#1A1814"/>
+              <rect x="42" y="68" width="6" height="6" fill="#1A1814"/>
+              <rect x="50" y="60" width="6" height="6" fill="#1A1814"/>
+              <rect x="60" y="60" width="6" height="6" fill="#1A1814"/>
+              <rect x="68" y="68" width="6" height="6" fill="#1A1814"/>
+              <rect x="76" y="60" width="6" height="6" fill="#1A1814"/>
+              <rect x="84" y="68" width="6" height="6" fill="#1A1814"/>
+              <rect x="92" y="60" width="6" height="6" fill="#1A1814"/>
+              <rect x="100" y="68" width="6" height="6" fill="#1A1814"/>
+              <rect x="108" y="60" width="6" height="6" fill="#1A1814"/>
+              <rect x="116" y="68" width="6" height="6" fill="#1A1814"/>
+              <rect x="124" y="60" width="6" height="6" fill="#1A1814"/>
+              <rect x="60" y="76" width="6" height="6" fill="#1A1814"/>
+              <rect x="76" y="84" width="6" height="6" fill="#1A1814"/>
+              <rect x="92" y="76" width="6" height="6" fill="#1A1814"/>
+              <rect x="100" y="84" width="6" height="6" fill="#1A1814"/>
+              <rect x="116" y="76" width="6" height="6" fill="#1A1814"/>
+              <rect x="60" y="92" width="6" height="6" fill="#1A1814"/>
+              <rect x="68" y="100" width="6" height="6" fill="#1A1814"/>
+              <rect x="76" y="92" width="6" height="6" fill="#1A1814"/>
+              <rect x="84" y="100" width="6" height="6" fill="#1A1814"/>
+              <rect x="92" y="92" width="6" height="6" fill="#1A1814"/>
+              <rect x="108" y="92" width="6" height="6" fill="#1A1814"/>
+              <rect x="116" y="100" width="6" height="6" fill="#1A1814"/>
+              <rect x="124" y="92" width="6" height="6" fill="#1A1814"/>
+              <rect x="60" y="108" width="6" height="6" fill="#1A1814"/>
+              <rect x="76" y="116" width="6" height="6" fill="#1A1814"/>
+              <rect x="84" y="108" width="6" height="6" fill="#1A1814"/>
+              <rect x="100" y="108" width="6" height="6" fill="#1A1814"/>
+              <rect x="116" y="108" width="6" height="6" fill="#1A1814"/>
+              <rect x="124" y="116" width="6" height="6" fill="#1A1814"/>
+            </svg>
+          </div>
+          <div class="qr-label"><strong>campuseats@upi</strong>Scan with any UPI app to pay</div>
+        </div>
+      </div>
+      <div id="cash-section" class="hidden">
+        <div class="qr-box" style="margin-top:16px">
+          <svg viewBox="0 0 48 48" fill="none" stroke="var(--sage)" stroke-width="2" width="48" height="48" style="margin:0 auto 12px"><rect x="4" y="10" width="40" height="28" rx="3"/><path d="M4 18h40M16 10v28M32 10v28"/></svg>
+          <div class="qr-label"><strong>Pay at the counter</strong>Your order will be reserved. Pay cash when you pick up.</div>
+        </div>
+      </div>
+      <div id="card-section" class="hidden">
+        <div class="qr-box" style="margin-top:16px">
+          <svg viewBox="0 0 48 48" fill="none" stroke="var(--amber)" stroke-width="2" width="48" height="48" style="margin:0 auto 12px"><rect x="4" y="10" width="40" height="28" rx="3"/><path d="M4 20h40M12 30h8M32 30h4"/></svg>
+          <div class="qr-label"><strong>Tap your campus card at counter</strong>Amount will be deducted automatically on collection.</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="place-order-btn" style="width:100%;padding:16px;font-size:16px;margin-top:8px" onclick="placeOrder()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18"><path d="M20 6L9 17l-5-5"/></svg>
+      Confirm Order & Pay
+    </button>
+  </div>
+</div>
+
+<!-- SCREEN 5: RECEIPT -->
+<div id="screen-receipt" class="screen receipt-screen">
+  <nav class="nav">
+    <div class="nav-logo">Campus<span>Eats</span></div>
+    <button class="btn btn-outline btn-sm" onclick="showScreen('screen-app')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      View Menu
+    </button>
+  </nav>
+  <div class="receipt-container">
+    <div class="receipt-success">
+      <div class="receipt-checkmark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" width="36" height="36"><path d="M20 6L9 17l-5-5"/></svg>
+      </div>
+      <h2>Order Confirmed!</h2>
+      <p>Your food is being prepared. Show this receipt at the counter.</p>
+    </div>
+    <div class="receipt-card">
+      <div class="receipt-top">
+        <div class="receipt-top-logo">Campus<span>Eats</span></div>
+        <div class="receipt-subtitle">Digital Receipt — Show at Counter</div>
+      </div>
+      <div class="receipt-body">
+        <div class="receipt-meta">
+          <div class="receipt-meta-item"><label>Order ID</label><span id="receipt-id">—</span></div>
+          <div class="receipt-meta-item"><label>Date & Time</label><span id="receipt-time">—</span></div>
+          <div class="receipt-meta-item"><label>Name</label><span id="receipt-name">—</span></div>
+          <div class="receipt-meta-item"><label>Status</label><span class="highlight" id="receipt-status">Confirmed</span></div>
+        </div>
+        <hr class="receipt-divider">
+        <div id="receipt-items"></div>
+        <hr class="receipt-divider">
+        <div class="receipt-total-row"><span>Subtotal</span><span id="receipt-subtotal">₹0</span></div>
+        <div class="receipt-total-row"><span>Packaging</span><span>₹10</span></div>
+        <div class="receipt-total-row grand"><span>Total Paid</span><span id="receipt-total">₹0</span></div>
+        <div class="receipt-pickup">
+          <div style="font-size:12px;color:var(--stone);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px">Pickup Ready At</div>
+          <div class="receipt-pickup-time" id="receipt-pickup-time">12:30 PM</div>
+          <div class="receipt-pickup-label">Head to the canteen counter and show this screen</div>
+        </div>
+        <div class="receipt-barcode">
+          <svg class="barcode-svg" width="240" height="60" viewBox="0 0 240 60" id="receipt-barcode"></svg>
+          <div class="barcode-label" id="receipt-barcode-label">ORDER-ID</div>
+        </div>
+      </div>
+    </div>
+    <div class="receipt-actions">
+      <button class="btn btn-outline" onclick="window.print()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+        Print Receipt
+      </button>
+      <button class="btn btn-primary" onclick="showScreen('screen-app')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        Order More
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cart-panel">
+  <div class="cart-header">
+    <div class="cart-title">Your Cart</div>
+    <button class="cart-close" onclick="closeCart()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="cart-items" id="cart-items-list"></div>
+  <div class="cart-footer" id="cart-footer">
+    <div class="cart-summary">
+      <div class="cart-row"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+      <div class="cart-row"><span>Packaging</span><span>₹10</span></div>
+      <div class="cart-row total"><span>Total</span><span id="cart-total">₹0</span></div>
+    </div>
+    <button class="btn btn-primary" onclick="goToCheckout()">
+      Proceed to Checkout
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="16" height="16"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONFIG ─────────────────────────────────────────────────────
+const API_BASE = 'https://backend.studysync-app.workers.dev';
+
+// ── STATE ──────────────────────────────────────────────────────
+let currentUser = null;
+let cart = [];
+let orders = [];
+let selectedPayment = 'upi';
+
+// ── MENU DATA ──────────────────────────────────────────────────
+const menuItems = [
+  { id:1, name:"Masala Dosa", category:"South Indian", price:50, desc:"Crispy rice crepe stuffed with spiced potato filling, served with coconut chutney and sambar.", veg:true, popular:true, img:"https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=400&q=80&fit=crop" },
+  { id:2, name:"Paneer Butter Masala", category:"North Indian", price:120, desc:"Soft paneer cubes in a rich, creamy tomato-butter gravy with aromatic spices.", veg:true, popular:true, img:"https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=400&q=80&fit=crop" },
+  { id:3, name:"Chicken Biryani", category:"Rice", price:130, desc:"Fragrant basmati rice layered with tender chicken, caramelized onions and saffron.", veg:false, popular:true, img:"https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&q=80&fit=crop" },
+  { id:4, name:"Idli Sambar", category:"South Indian", price:40, desc:"Steamed soft idlis served with tangy lentil sambar and three varieties of chutney.", veg:true, popular:false, img:"https://images.unsplash.com/photo-1589301760014-d929f3979dbc?w=400&q=80&fit=crop" },
+  { id:5, name:"Veg Fried Rice", category:"Rice", price:80, desc:"Wok-tossed rice with fresh vegetables, soy sauce and a hint of sesame oil.", veg:true, popular:false, img:"https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=400&q=80&fit=crop" },
+  { id:6, name:"Aloo Paratha", category:"North Indian", price:60, desc:"Whole wheat flatbread stuffed with spiced mashed potatoes. Served with curd and pickle.", veg:true, popular:false, img:"https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&q=80&fit=crop" },
+  { id:7, name:"Chicken Noodles", category:"Noodles", price:90, desc:"Stir-fried egg noodles with shredded chicken, vegetables and bold Indo-Chinese flavors.", veg:false, popular:false, img:"https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=400&q=80&fit=crop" },
+  { id:8, name:"Samosa (2 pcs)", category:"Snacks", price:30, desc:"Golden fried pastry pockets filled with spiced potatoes and green peas.", veg:true, popular:true, img:"https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&q=80&fit=crop" },
+  { id:9, name:"Veg Burger", category:"Snacks", price:70, desc:"Crispy veggie patty in a toasted bun with lettuce, tomato, cheese and special sauce.", veg:true, popular:false, img:"https://images.unsplash.com/photo-1550547660-d9450f859349?w=400&q=80&fit=crop" },
+  { id:10, name:"Mango Lassi", category:"Beverages", price:50, desc:"Thick and creamy yogurt smoothie blended with fresh Alphonso mango pulp.", veg:true, popular:true, img:"https://images.unsplash.com/photo-1553361371-9b22f78e8b1d?w=400&q=80&fit=crop" },
+  { id:11, name:"Masala Chai", category:"Beverages", price:20, desc:"Freshly brewed Indian spiced tea with ginger, cardamom, and milk.", veg:true, popular:false, img:"https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&q=80&fit=crop" },
+  { id:12, name:"Dal Tadka + Rice", category:"North Indian", price:100, desc:"Slow-cooked yellow lentils tempered with cumin, ghee and spices. Served with steamed rice.", veg:true, popular:false, img:"https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=400&q=80&fit=crop" }
+];
+
+const categories = ['All', ...new Set(menuItems.map(i => i.category))];
+let activeCategory = 'All';
+
+// ── ROUTING ────────────────────────────────────────────────────
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+// ── AUTH ───────────────────────────────────────────────────────
+function handleLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const msg = document.getElementById('login-msg');
+  if (!email || !password) { msg.innerHTML = '<div class="msg msg-error">Please fill in all fields.</div>'; return; }
+  if (password.length < 6) { msg.innerHTML = '<div class="msg msg-error">Password must be at least 6 characters.</div>'; return; }
+  const storedUsers = JSON.parse(localStorage.getItem('ce_users') || '[]');
+  const user = storedUsers.find(u => u.email === email);
+  if (user) {
+    if (user.password !== password) { msg.innerHTML = '<div class="msg msg-error">Incorrect password. Try again.</div>'; return; }
+    currentUser = user;
+  } else {
+    const newUser = { email, password, name: email.split('@')[0], roll: 'DEMO001', id: Date.now() };
+    storedUsers.push(newUser);
+    localStorage.setItem('ce_users', JSON.stringify(storedUsers));
+    currentUser = newUser;
+  }
+  localStorage.setItem('ce_current', JSON.stringify(currentUser));
+  orders = JSON.parse(localStorage.getItem('ce_orders_' + currentUser.id) || '[]');
+  msg.innerHTML = '';
+  initApp();
+  showScreen('screen-app');
+}
+
+function handleSignup() {
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim();
+  const password = document.getElementById('signup-password').value;
+  const roll = document.getElementById('signup-roll').value.trim();
+  const msg = document.getElementById('signup-msg');
+  if (!name || !email || !password || !roll) { msg.innerHTML = '<div class="msg msg-error">Please fill in all fields.</div>'; return; }
+  if (password.length < 6) { msg.innerHTML = '<div class="msg msg-error">Password must be at least 6 characters.</div>'; return; }
+  const storedUsers = JSON.parse(localStorage.getItem('ce_users') || '[]');
+  if (storedUsers.find(u => u.email === email)) { msg.innerHTML = '<div class="msg msg-error">An account with this email already exists.</div>'; return; }
+  const newUser = { name, email, password, roll, id: Date.now() };
+  storedUsers.push(newUser);
+  localStorage.setItem('ce_users', JSON.stringify(storedUsers));
+  currentUser = newUser;
+  localStorage.setItem('ce_current', JSON.stringify(currentUser));
+  orders = [];
+  msg.innerHTML = '';
+  initApp();
+  showScreen('screen-app');
+  showToast('Welcome to CampusEats, ' + name.split(' ')[0] + '!', true);
+}
+
+function handleLogout() {
+  currentUser = null; cart = [];
+  localStorage.removeItem('ce_current');
+  showScreen('screen-login');
+}
+
+// ── INIT ───────────────────────────────────────────────────────
+function initApp() {
+  document.getElementById('nav-username').textContent = 'Hi, ' + (currentUser.name.split(' ')[0] || 'Student');
+  renderCategories();
+  renderMenu();
+  updateCartBadge();
+}
+
+// ── CATEGORIES ─────────────────────────────────────────────────
+function renderCategories() {
+  document.getElementById('category-filters').innerHTML = categories.map(c =>
+    `<button class="cat-btn ${c === activeCategory ? 'active' : ''}" onclick="filterCategory('${c}')">${c}</button>`
+  ).join('');
+}
+
+function filterCategory(cat) {
+  activeCategory = cat;
+  renderCategories();
+  renderMenu();
+}
+
+// ── MENU ───────────────────────────────────────────────────────
+function renderMenu() {
+  const filtered = activeCategory === 'All' ? menuItems : menuItems.filter(i => i.category === activeCategory);
+  document.getElementById('menu-grid').innerHTML = filtered.map(item => {
+    const inCart = cart.find(c => c.id === item.id);
+    return `
+    <div class="menu-card">
+      <img class="menu-img" src="${item.img}" alt="${item.name}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div class="menu-img-placeholder" style="display:none">
+        <svg viewBox="0 0 48 48" fill="none" stroke="var(--stone)" stroke-width="1.5" width="40" height="40"><circle cx="24" cy="24" r="18"/><path d="M16 24s2-6 8-6 8 6 8 6M16 28h16"/></svg>
+      </div>
+      <div class="menu-body">
+        <div class="menu-top">
+          <div class="menu-name">${item.name}</div>
+          <div>
+            <span class="menu-badge ${item.veg ? 'badge-veg' : 'badge-nonveg'}">${item.veg ? 'Veg' : 'Non-veg'}</span>
+            ${item.popular ? '<span class="menu-badge badge-popular" style="margin-left:4px">Popular</span>' : ''}
+          </div>
+        </div>
+        <div class="menu-desc">${item.desc}</div>
+        <div class="menu-footer">
+          <div class="menu-price">₹${item.price} <span>/ serving</span></div>
+          <button class="add-btn ${inCart ? 'added' : ''}" onclick="addToCart(${item.id})">
+            ${inCart
+              ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M20 6L9 17l-5-5"/></svg> Added (${inCart.qty})`
+              : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="14" height="14"><path d="M12 5v14M5 12h14"/></svg> Add`}
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── CART ───────────────────────────────────────────────────────
+function addToCart(id) {
+  const item = menuItems.find(i => i.id === id);
+  const existing = cart.find(c => c.id === id);
+  if (existing) { existing.qty++; } else { cart.push({ ...item, qty: 1 }); }
+  updateCartBadge(); renderMenu();
+  showToast(item.name + ' added to cart');
+}
+
+function updateCartBadge() {
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  const badge = document.getElementById('cart-badge');
+  badge.textContent = total;
+  badge.classList.toggle('hidden', total === 0);
+}
+
+function openCart() {
+  renderCartPanel();
+  document.getElementById('cart-overlay').classList.add('open');
+  document.getElementById('cart-panel').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeCart() {
+  document.getElementById('cart-overlay').classList.remove('open');
+  document.getElementById('cart-panel').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function renderCartPanel() {
+  const list = document.getElementById('cart-items-list');
+  if (cart.length === 0) {
+    list.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon"><svg viewBox="0 0 48 48" fill="none" stroke="var(--stone)" stroke-width="1.5" width="56" height="56"><path d="M6 8h4l6 24h20l4-16H14"/><circle cx="20" cy="38" r="2"/><circle cx="34" cy="38" r="2"/></svg></div><h3>Cart is empty</h3><p>Add some delicious items from the menu!</p></div>`;
+    document.getElementById('cart-footer').style.display = 'none';
+    return;
+  }
+  document.getElementById('cart-footer').style.display = 'block';
+  list.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <img class="cart-item-img" src="${item.img}" alt="${item.name}" onerror="this.style.background='var(--stone-light)'">
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-price">₹${item.price} each</div>
+      </div>
+      <div class="cart-qty">
+        <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+        <span class="qty-num">${item.qty}</span>
+        <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+      </div>
+    </div>`).join('');
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  document.getElementById('cart-subtotal').textContent = '₹' + subtotal;
+  document.getElementById('cart-total').textContent = '₹' + (subtotal + 10);
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+  updateCartBadge(); renderMenu(); renderCartPanel();
+}
+
+function goToCheckout() {
+  if (cart.length === 0) return;
+  closeCart(); renderCheckout(); showScreen('screen-checkout');
+}
+
+// ── CHECKOUT ───────────────────────────────────────────────────
+function renderCheckout() {
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  document.getElementById('checkout-items').innerHTML = cart.map(item =>
+    `<div class="order-summary-item"><span>${item.name} × ${item.qty}</span><span>₹${item.price * item.qty}</span></div>`
+  ).join('');
+  document.getElementById('checkout-subtotal').textContent = '₹' + subtotal;
+  document.getElementById('checkout-total').textContent = '₹' + (subtotal + 10);
+}
+
+function selectPayment(method) {
+  selectedPayment = method;
+  ['upi','cash','card'].forEach(m => {
+    document.getElementById('pay-' + m).classList.toggle('selected', m === method);
+    document.getElementById('check-' + m).style.opacity = m === method ? '1' : '0';
+    document.getElementById(m + '-section').classList.toggle('hidden', m !== method);
+  });
+}
+
+// ── PLACE ORDER (connected to Cloudflare Worker) ───────────────
+async function placeOrder() {
+  if (cart.length === 0) return;
+
+  const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const total = subtotal + 10;
+
+  const btn = document.getElementById('place-order-btn');
+  btn.innerHTML = 'Placing order...';
+  btn.disabled = true;
+
+  try {
+    const response = await fetch(API_BASE + '/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        userId: String(currentUser.id),
+        userName: currentUser.name,
+        items: cart,
+        subtotal,
+        total,
+        paymentMethod: selectedPayment
+      })
+    });
+
+    const result = await response.json();
+
+    if (result.success) {
+      const order = {
+        id: result.orderId,
+        items: [...cart],
+        subtotal, total,
+        payment: selectedPayment,
+        time: new Date().toLocaleString('en-IN'),
+        pickupTime: result.pickupTime,
+        status: 'Preparing'
+      };
+      orders.unshift(order);
+      localStorage.setItem('ce_orders_' + currentUser.id, JSON.stringify(orders));
+      renderReceipt(order);
+      cart = [];
+      updateCartBadge();
+      renderMenu();
+      showScreen('screen-receipt');
+    } else {
+      showToast('Could not place order. Please try again.');
+    }
+
+  } catch (err) {
+    // Offline fallback — works without internet
+    const now = new Date();
+    const orderId = 'CE' + now.getFullYear().toString().slice(-2) +
+      String(now.getMonth()+1).padStart(2,'0') +
+      String(now.getDate()).padStart(2,'0') +
+      String(now.getHours()).padStart(2,'0') +
+      String(now.getMinutes()).padStart(2,'0') +
+      Math.floor(Math.random()*100);
+    const pickupTime = new Date(now.getTime() + 15*60000)
+      .toLocaleTimeString('en-IN', { hour:'2-digit', minute:'2-digit' });
+    const order = {
+      id: orderId, items: [...cart], subtotal, total,
+      payment: selectedPayment, time: now.toLocaleString('en-IN'),
+      pickupTime, status: 'Preparing'
+    };
+    orders.unshift(order);
+    localStorage.setItem('ce_orders_' + currentUser.id, JSON.stringify(orders));
+    renderReceipt(order);
+    cart = [];
+    updateCartBadge();
+    renderMenu();
+    showScreen('screen-receipt');
+
+  } finally {
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="18" height="18"><path d="M20 6L9 17l-5-5"/></svg> Confirm Order & Pay';
+    btn.disabled = false;
+  }
+}
+
+// ── RECEIPT ────────────────────────────────────────────────────
+function renderReceipt(order) {
+  document.getElementById('receipt-id').textContent = '#' + order.id;
+  document.getElementById('receipt-time').textContent = order.time;
+  document.getElementById('receipt-name').textContent = currentUser.name;
+  document.getElementById('receipt-pickup-time').textContent = order.pickupTime;
+  document.getElementById('receipt-subtotal').textContent = '₹' + order.subtotal;
+  document.getElementById('receipt-total').textContent = '₹' + order.total;
+  document.getElementById('receipt-items').innerHTML = order.items.map(item =>
+    `<div class="receipt-item">
+      <div class="receipt-item-left">
+        <span class="receipt-item-name">${item.name}</span>
+        <span class="receipt-item-qty">Qty: ${item.qty}</span>
+      </div>
+      <span class="receipt-item-price">₹${item.price * item.qty}</span>
+    </div>`
+  ).join('');
+  generateBarcode(order.id);
+}
+
+function generateBarcode(text) {
+  const svg = document.getElementById('receipt-barcode');
+  document.getElementById('receipt-barcode-label').textContent = text;
+  let bars = ''; let x = 10;
+  const heights = [40,50,35,55,42,48,38,52,45,36,50,44,55,38,48,42,50,35,45,52,40,55,38,48,44,50,36,52,42,45];
+  for (let i = 0; i < 30; i++) {
+    const w = i % 3 === 0 ? 4 : 2;
+    const h = heights[i];
+    bars += `<rect x="${x}" y="${(60-h)/2}" width="${w}" height="${h}" fill="#1A1814"/>`;
+    x += w + (i % 2 === 0 ? 3 : 2);
+  }
+  svg.innerHTML = bars;
+}
+
+// ── ORDERS ─────────────────────────────────────────────────────
+function renderOrders() {
+  const el = document.getElementById('orders-list');
+  if (orders.length === 0) {
+    el.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--stone)">
+      <svg viewBox="0 0 48 48" fill="none" stroke="var(--stone)" stroke-width="1.5" width="52" height="52" style="margin:0 auto 16px;opacity:0.4"><rect x="6" y="4" width="36" height="40" rx="3"/><path d="M14 14h20M14 20h20M14 26h12"/></svg>
+      <div style="font-family:'Fraunces',serif;font-size:20px;color:var(--charcoal);margin-bottom:8px">No orders yet</div>
+      <div style="font-size:14px">Your placed orders will appear here</div>
+    </div>`;
+    return;
+  }
+  el.innerHTML = orders.map(order => `
+    <div class="order-card">
+      <div class="order-card-header">
+        <div>
+          <div class="order-id">Order #${order.id}</div>
+          <div class="order-date">${order.time}</div>
+        </div>
+        <span class="order-status ${order.status==='Ready'?'status-ready':order.status==='Completed'?'status-completed':'status-preparing'}">${order.status}</span>
+      </div>
+      <div class="order-items">${order.items.map(i => i.name+' ×'+i.qty).join(', ')}</div>
+      <div class="order-total">Total: ₹${order.total}</div>
+    </div>`).join('');
+}
+
+// ── TABS ───────────────────────────────────────────────────────
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-menu').classList.toggle('hidden', tab !== 'menu');
+  document.getElementById('tab-orders').classList.toggle('hidden', tab !== 'orders');
+  if (tab === 'orders') renderOrders();
+}
+
+// ── TOAST ──────────────────────────────────────────────────────
+function showToast(msg, success = false) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast' + (success ? ' green' : '') + ' show';
+  setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+// ── AUTO LOGIN ─────────────────────────────────────────────────
+window.onload = () => {
+  const saved = localStorage.getItem('ce_current');
+  if (saved) {
+    try {
+      currentUser = JSON.parse(saved);
+      orders = JSON.parse(localStorage.getItem('ce_orders_' + currentUser.id) || '[]');
+      initApp();
+      showScreen('screen-app');
+    } catch(e) {
+      localStorage.removeItem('ce_current');
+    }
+  }
+};
+</script>
+</body>
+</html>
